@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Czytanie PDF</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="toolbar">
+      <div>
+        <h1>Czytanie PDF</h1>
+        <p>Ekstrakcja tekstu, obrazów, HTML i wariantów dokumentu.</p>
+      </div>
+      <form id="uploadForm" class="upload-form">
+        <label class="file-control">
+          <span>Plik PDF</span>
+          <input id="pdfFile" name="pdf" type="file" accept="application/pdf">
+        </label>
+        <label>
+          <span>URL PDF</span>
+          <input id="pdfUrl" name="url" type="url" placeholder="https://.../plik.pdf">
+        </label>
+        <button type="submit">Przetwórz</button>
+      </form>
+    </section>
+
+    <section id="status" class="status">Wczytaj plik PDF albo podaj adres URL.</section>
+
+    <section id="summary" class="summary hidden">
+      <div>
+        <span class="label">Strony</span>
+        <strong id="pageCount">0</strong>
+      </div>
+      <div>
+        <span class="label">Bloki tekstu</span>
+        <strong id="textBlocks">0</strong>
+      </div>
+      <div>
+        <span class="label">Obrazy</span>
+        <strong id="imageCount">0</strong>
+      </div>
+      <div class="header-box">
+        <span class="label">Nagłówek z PDF</span>
+        <pre id="headerText"></pre>
+      </div>
+    </section>
+
+    <nav id="tabs" class="tabs hidden" aria-label="Warstwy PDF">
+      <button class="active" data-tab="preview" type="button">Podgląd</button>
+      <button data-tab="text" type="button">Tekst</button>
+      <button data-tab="images" type="button">Obrazy</button>
+      <button data-tab="html" type="button">HTML</button>
+      <button data-tab="variants" type="button">PDF bez warstw</button>
+      <button data-tab="files" type="button">Pliki</button>
+    </nav>
+
+    <section id="panels" class="panels hidden">
+      <div id="preview" class="panel active">
+        <div id="previewPages" class="page-list"></div>
+      </div>
+      <div id="text" class="panel">
+        <div id="textPages" class="text-list"></div>
+      </div>
+      <div id="images" class="panel">
+        <div id="imageGrid" class="image-grid"></div>
+      </div>
+      <div id="html" class="panel">
+        <iframe id="htmlFrame" title="HTML wyeksportowany z PDF"></iframe>
+      </div>
+      <div id="variants" class="panel">
+        <div id="variantLinks" class="link-list"></div>
+      </div>
+      <div id="files" class="panel">
+        <div id="fileLinks" class="link-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
