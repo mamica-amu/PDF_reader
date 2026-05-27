@@ -8,13 +8,14 @@ Przygotować aplikację przeglądarkową, która dla pliku PDF rozdziela treść
 
 1. Interfejs jednookienkowy do przesłania pliku PDF albo pobrania go z URL.
 2. Backend do analizy PDF i zapisu wyników lokalnie.
-3. Ekstrakcja warstwy tekstowej z podziałem na strony i bloki.
-4. Ekstrakcja obrazów osadzonych w dokumencie.
-5. Konwersja stron PDF do HTML.
-6. Render stron do PNG jako warstwa podglądu.
-7. Eksport nagłówka z pierwszej strony do `header.txt`.
-8. Opcje usuwania kontenerów PDF: tekst, obrazy, tekst i obrazy.
-9. Dokumentacja lokalna oraz repozytorium Git.
+3. Strefa przeciągania plików PDF i lokalny podgląd przed ekstrakcją.
+4. Ekstrakcja warstwy tekstowej z podziałem na strony i bloki.
+5. Ekstrakcja obrazów osadzonych w dokumencie.
+6. Konwersja stron PDF do HTML.
+7. Render stron do PNG jako warstwa podglądu.
+8. Eksport nagłówka z pierwszej strony do `header.txt`.
+9. Opcje usuwania kontenerów PDF: tekst, obrazy, tekst i obrazy.
+10. Dokumentacja lokalna oraz repozytorium Git.
 
 ## Ryzyka
 

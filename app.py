@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import time
 import uuid
 import urllib.request
 from pathlib import Path
@@ -201,12 +202,15 @@ def create_variant(source_pdf: Path, target_pdf: Path, remove_text: bool, remove
 
 
 def process_pdf(source_pdf: Path, result_dir: Path, original_name: str) -> dict[str, Any]:
+    started_at = time.perf_counter()
     result_dir.mkdir(parents=True, exist_ok=True)
     original_pdf = result_dir / "original.pdf"
     shutil.copyfile(source_pdf, original_pdf)
 
     doc = fitz.open(original_pdf)
     try:
+        metadata = {key: value for key, value in doc.metadata.items() if value}
+        is_encrypted = doc.is_encrypted
         text_pages = export_text(doc, result_dir / "text.json")
         images = export_images(doc, result_dir / "images")
         export_html(doc, result_dir / "document.html")
@@ -235,6 +239,12 @@ def process_pdf(source_pdf: Path, result_dir: Path, original_name: str) -> dict[
         "text_blocks": sum(len(page["blocks"]) for page in text_pages),
         "image_count": len(images),
         "header": header,
+        "metadata": metadata,
+        "diagnostics": {
+            "is_encrypted": is_encrypted,
+            "source_size_bytes": original_pdf.stat().st_size,
+            "processing_seconds": round(time.perf_counter() - started_at, 2),
+        },
         "files": {
             "original_pdf": "original.pdf",
             "text": "text.json",

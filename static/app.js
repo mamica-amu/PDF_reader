@@ -3,8 +3,17 @@ const statusBox = document.querySelector("#status");
 const summary = document.querySelector("#summary");
 const tabs = document.querySelector("#tabs");
 const panels = document.querySelector("#panels");
+const fileInput = document.querySelector("#pdfFile");
+const urlInput = document.querySelector("#pdfUrl");
+const dropZone = document.querySelector("#dropZone");
+const fileMeta = document.querySelector("#fileMeta");
+const localPreviewPanel = document.querySelector("#localPreviewPanel");
+const localPdfFrame = document.querySelector("#localPdfFrame");
+const selectedFileName = document.querySelector("#selectedFileName");
+const clearFile = document.querySelector("#clearFile");
 
 let currentManifest = null;
+let localPreviewUrl = null;
 
 function outputUrl(path) {
   return `/outputs/${currentManifest.id}/${path}`;
@@ -19,6 +28,49 @@ function clearNode(node) {
   while (node.firstChild) {
     node.removeChild(node.firstChild);
   }
+}
+
+function formatBytes(bytes) {
+  if (!bytes) {
+    return "0 B";
+  }
+  const units = ["B", "KB", "MB", "GB"];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
+}
+
+function revokeLocalPreview() {
+  if (localPreviewUrl) {
+    URL.revokeObjectURL(localPreviewUrl);
+    localPreviewUrl = null;
+  }
+}
+
+function setSelectedFile(file) {
+  revokeLocalPreview();
+
+  if (!file) {
+    fileMeta.textContent = "Brak wybranego pliku.";
+    selectedFileName.textContent = "PDF";
+    localPdfFrame.removeAttribute("src");
+    localPreviewPanel.classList.add("hidden");
+    return;
+  }
+
+  if (file.type && file.type !== "application/pdf") {
+    setStatus("Wybierz plik w formacie PDF.", true);
+    fileInput.value = "";
+    setSelectedFile(null);
+    return;
+  }
+
+  urlInput.value = "";
+  localPreviewUrl = URL.createObjectURL(file);
+  localPdfFrame.src = localPreviewUrl;
+  selectedFileName.textContent = file.name;
+  fileMeta.textContent = `${file.name} · ${formatBytes(file.size)}`;
+  localPreviewPanel.classList.remove("hidden");
+  setStatus("Plik wybrany. Możesz sprawdzić podgląd i rozpocząć przetwarzanie.");
 }
 
 function createLink(label, path) {
@@ -124,6 +176,39 @@ function renderLinks() {
   );
 }
 
+function renderMetadata() {
+  const container = document.querySelector("#metadataGrid");
+  clearNode(container);
+
+  const rows = [
+    ["Nazwa pliku", currentManifest.original_name],
+    ["Rozmiar źródła", formatBytes(currentManifest.diagnostics.source_size_bytes)],
+    ["Czas przetwarzania", `${currentManifest.diagnostics.processing_seconds} s`],
+    ["Szyfrowany", currentManifest.diagnostics.is_encrypted ? "Tak" : "Nie"],
+    ["Strony", currentManifest.page_count],
+    ["Obrazy", currentManifest.image_count],
+    ["Bloki tekstu", currentManifest.text_blocks],
+  ];
+
+  for (const [label, value] of Object.entries(currentManifest.metadata || {})) {
+    rows.push([label, value]);
+  }
+
+  for (const [label, value] of rows) {
+    const row = document.createElement("div");
+    row.className = "metadata-row";
+
+    const key = document.createElement("span");
+    key.textContent = label;
+
+    const val = document.createElement("strong");
+    val.textContent = value || "Brak";
+
+    row.append(key, val);
+    container.append(row);
+  }
+}
+
 async function renderManifest(manifest) {
   currentManifest = manifest;
   document.querySelector("#pageCount").textContent = manifest.page_count;
@@ -139,6 +224,7 @@ async function renderManifest(manifest) {
   renderPreview();
   await renderText();
   renderImages();
+  renderMetadata();
   renderLinks();
 }
 
@@ -161,6 +247,49 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     setStatus(error.message, true);
   }
+});
+
+fileInput.addEventListener("change", () => {
+  setSelectedFile(fileInput.files[0]);
+});
+
+urlInput.addEventListener("input", () => {
+  if (urlInput.value.trim()) {
+    fileInput.value = "";
+    setSelectedFile(null);
+  }
+});
+
+clearFile.addEventListener("click", () => {
+  fileInput.value = "";
+  setSelectedFile(null);
+  setStatus("Wczytaj plik PDF albo podaj adres URL.");
+});
+
+for (const eventName of ["dragenter", "dragover"]) {
+  dropZone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    dropZone.classList.add("drag-over");
+  });
+}
+
+for (const eventName of ["dragleave", "drop"]) {
+  dropZone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    dropZone.classList.remove("drag-over");
+  });
+}
+
+dropZone.addEventListener("drop", (event) => {
+  const file = event.dataTransfer.files[0];
+  if (!file) {
+    return;
+  }
+
+  const dataTransfer = new DataTransfer();
+  dataTransfer.items.add(file);
+  fileInput.files = dataTransfer.files;
+  setSelectedFile(file);
 });
 
 tabs.addEventListener("click", (event) => {

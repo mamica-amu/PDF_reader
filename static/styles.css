@@ -27,6 +27,7 @@ body {
 }
 
 .toolbar,
+.input-workbench,
 .summary,
 .tabs,
 .panels,
@@ -57,7 +58,7 @@ p {
 
 .upload-form {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 12px;
   align-items: end;
 }
@@ -97,6 +98,96 @@ button,
 button:hover,
 .link-button:hover {
   background: var(--accent-strong);
+}
+
+.secondary {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.secondary:hover {
+  background: #eef2f4;
+}
+
+.input-workbench {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(360px, 1.1fr);
+  gap: 16px;
+  margin-top: 12px;
+  padding: 16px;
+}
+
+.drop-zone {
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  border: 2px dashed #9ab7b3;
+  border-radius: 8px;
+  background: #f2faf8;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: #e5f4f1;
+}
+
+.drop-zone input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drop-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.drop-title {
+  max-width: 320px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.drop-meta {
+  max-width: 360px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.local-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.preview-head strong {
+  display: block;
+  max-width: 520px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
 }
 
 .status {
@@ -183,7 +274,8 @@ pre {
 .page-list,
 .text-list,
 .image-grid,
-.link-list {
+.link-list,
+.metadata-grid {
   display: grid;
   gap: 16px;
 }
@@ -200,11 +292,31 @@ pre {
 
 .text-page,
 .image-tile,
-.file-row {
+.file-row,
+.metadata-row {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
   padding: 14px;
+}
+
+.metadata-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.metadata-row span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.metadata-row strong {
+  display: block;
+  font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
 .text-page h2 {
@@ -247,6 +359,7 @@ iframe {
 @media (max-width: 860px) {
   .toolbar,
   .upload-form,
+  .input-workbench,
   .summary {
     grid-template-columns: 1fr;
   }

@@ -14,16 +14,32 @@
         <p>Ekstrakcja tekstu, obrazów, HTML i wariantów dokumentu.</p>
       </div>
       <form id="uploadForm" class="upload-form">
-        <label class="file-control">
-          <span>Plik PDF</span>
-          <input id="pdfFile" name="pdf" type="file" accept="application/pdf">
-        </label>
         <label>
           <span>URL PDF</span>
           <input id="pdfUrl" name="url" type="url" placeholder="https://.../plik.pdf">
         </label>
         <button type="submit">Przetwórz</button>
       </form>
+    </section>
+
+    <section class="input-workbench">
+      <label id="dropZone" class="drop-zone" for="pdfFile">
+        <input id="pdfFile" name="pdf" type="file" accept="application/pdf" form="uploadForm">
+        <span class="drop-icon">PDF</span>
+        <span class="drop-title">Upuść PDF w tym oknie albo wybierz plik</span>
+        <span id="fileMeta" class="drop-meta">Brak wybranego pliku.</span>
+      </label>
+
+      <div id="localPreviewPanel" class="local-preview hidden">
+        <div class="preview-head">
+          <div>
+            <span class="label">Podgląd przed ekstrakcją</span>
+            <strong id="selectedFileName">PDF</strong>
+          </div>
+          <button id="clearFile" class="secondary" type="button">Wyczyść</button>
+        </div>
+        <iframe id="localPdfFrame" title="Lokalny podgląd PDF"></iframe>
+      </div>
     </section>
 
     <section id="status" class="status">Wczytaj plik PDF albo podaj adres URL.</section>
@@ -52,6 +68,7 @@
       <button data-tab="text" type="button">Tekst</button>
       <button data-tab="images" type="button">Obrazy</button>
       <button data-tab="html" type="button">HTML</button>
+      <button data-tab="metadata" type="button">Metadane</button>
       <button data-tab="variants" type="button">PDF bez warstw</button>
       <button data-tab="files" type="button">Pliki</button>
     </nav>
@@ -68,6 +85,9 @@
       </div>
       <div id="html" class="panel">
         <iframe id="htmlFrame" title="HTML wyeksportowany z PDF"></iframe>
+      </div>
+      <div id="metadata" class="panel">
+        <div id="metadataGrid" class="metadata-grid"></div>
       </div>
       <div id="variants" class="panel">
         <div id="variantLinks" class="link-list"></div>
